@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 {
   "kategori": [
     "Infrastruktur",
@@ -30,4 +31,38 @@
     "Lembursitu": ["Cikundul", "Cipanengah", "Lembursitu", "Sindangsari", "Situmekar"],
     "Warudoyong": ["Benteng", "Dayeuhluhur", "Nyomplong", "Sukakarya", "Warudoyong"]
   }
+=======
+{
+  "kategori": [
+    "Infrastruktur",
+    "Lingkungan",
+    "Kebersihan",
+    "Fasilitas umum",
+    "Pelayanan Administrasi",
+    "Kesehatan",
+    "Pendidikan",
+    "Keamanan & Ketertiban",
+    "Sosial"
+  ],
+  "instansi": [
+    "Teruskan otomatis",
+    "Dinas Pekerjaan Umum dan Tata Ruang (DPUTR)",
+    "Dinas Lingkungan Hidup (DLH)",
+    "Dinas Perhubungan (Dishub)",
+    "Dinas Kependudukan dan Pencatatan Sipil (Disdukcapil)",
+    "Dinas Kesehatan (Dinkes)",
+    "Dinas Pendidikan dan Kebudayaan (Disdikbud)",
+    "Satuan Polisi Pamong Praja (Satpol PP)",
+    "Dinas Sosial (Dinsos)"
+  ],
+  "wilayah": {
+    "Baros": ["Baros", "Jayamekar", "Jayaraksa", "Sudajaya Hilir"],
+    "Cibeureum": ["Babakan", "Cibeureumhilir", "Limusnunggal", "Sindangpalay"],
+    "Cikole": ["Cikole", "Cisarua", "Gunungparang", "Kebonjati", "Selabatu", "Subangjaya"],
+    "Citamiang": ["Cikondang", "Citamiang", "Gedongpanjang", "Nanggeleng", "Tipar"],
+    "Gunungpuyuh": ["Gunungpuyuh", "Karamat", "Karangtengah", "Sriwidari"],
+    "Lembursitu": ["Cikundul", "Cipanengah", "Lembursitu", "Sindangsari", "Situmekar"],
+    "Warudoyong": ["Benteng", "Dayeuhluhur", "Nyomplong", "Sukakarya", "Warudoyong"]
+  }
+>>>>>>> 5f2c646f262362f1564497a026174028fbae260c
 }
