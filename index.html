@@ -1,0 +1,1591 @@
+<?php
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
+?>
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LPM - Layanan Pengaduan Masyarakat Balai Kota Sukabumi</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #1B4B8A;
+            --primary-hover: #14396B;
+            --primary-soft: #EBF2FC;
+            --danger: #DC2626;
+            --danger-hover: #B91C1C;
+            --text-dark: #0F172A;
+            --text-muted: #64748B;
+            --border: #E2E8F0;
+            --bg-soft: #F8FAFC;
+            --white: #FFFFFF;
+            --radius: 14px;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', sans-serif; }
+        body { background: var(--white); color: var(--text-dark); line-height: 1.6; }
+        .container { max-width: 1180px; margin: 0 auto; padding: 0 20px; }
+        .hidden { display: none !important; }
+        .text-success { color: #16A34A; }
+        .text-primary { color: var(--primary); }
+        .text-warning { color: #D97706; }
+        .sub-muted { color: var(--text-muted); font-size: 0.92rem; }
+
+        .btn { padding: 10px 20px; border-radius: 999px; font-weight: 600; font-size: 0.9rem; cursor: pointer; border: 1.5px solid transparent; transition: 0.2s; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+        .btn-primary { background: var(--primary); color: var(--white); }
+        .btn-primary:hover { background: var(--primary-hover); }
+        .btn-danger { background: var(--danger); color: var(--white); border-radius: 10px; }
+        .btn-danger:hover { background: var(--danger-hover); }
+        .btn-outline-primary { background: var(--white); color: var(--primary); border-color: #CBD5E1; border-radius: 10px; }
+        .btn-outline-primary:hover { border-color: var(--primary); background: var(--primary-soft); }
+        .btn-block { width: 100%; border-radius: 10px; padding: 12px; }
+        .btn-sm { padding: 7px 14px; font-size: 0.82rem; }
+
+        .alert-error { background: #FEF2F2; border: 1px solid #FECACA; color: #B91C1C; padding: 12px 14px; border-radius: 10px; font-size: 0.88rem; margin-bottom: 16px; }
+
+        /* Navbar */
+        .navbar { position: sticky; top: 0; z-index: 100; background: var(--white); border-bottom: 1px solid var(--border); }
+        .nav-inner { height: 74px; display: flex; align-items: center; justify-content: space-between; }
+        .nav-brand-group { display: flex; align-items: center; gap: 14px; }
+        .brand { display: inline-flex; align-items: center; text-decoration: none; overflow: hidden; height: 56px; }
+        .brand-logo-img { height: 56px; width: auto; max-width: 220px; object-fit: contain; display: block; }
+        .brand-logo { font-size: 1.35rem; font-weight: 800; color: var(--primary); letter-spacing: -0.5px; }
+        .brand-subtitle { font-size: 0.88rem; color: var(--text-muted); font-weight: 500; }
+        .nav-links { display: flex; gap: 28px; }
+        .nav-links a { text-decoration: none; color: var(--text-dark); font-weight: 500; font-size: 0.93rem; }
+        .nav-links a:hover { color: var(--primary); }
+        .nav-actions { display: flex; align-items: center; gap: 12px; }
+        .link-daftar { text-decoration: none; color: var(--text-dark); font-weight: 600; font-size: 0.9rem; margin-left: 4px; cursor: pointer; }
+
+        /* User Dropdown */
+        .user-dropdown-wrap { position: relative; }
+        .user-trigger-btn { display: flex; align-items: center; gap: 10px; background: var(--white); border: 1px solid var(--border); padding: 5px 12px 5px 6px; border-radius: 999px; cursor: pointer; }
+        .user-name-label { font-weight: 700; font-size: 0.88rem; color: var(--text-dark); }
+        .user-avatar-circle { width: 32px; height: 32px; border-radius: 50%; background: var(--primary-soft); color: var(--primary); font-weight: 800; font-size: 0.8rem; display: flex; align-items: center; justify-content: center; }
+        .user-dropdown { position: absolute; right: 0; top: 48px; width: 245px; background: var(--white); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: 0 14px 32px rgba(15,23,42,0.14); padding: 14px; z-index: 200; }
+        .dropdown-header { display: flex; align-items: center; gap: 10px; padding-bottom: 10px; }
+        .drop-icon-circle { width: 34px; height: 34px; border-radius: 50%; background: var(--primary-soft); display: flex; align-items: center; justify-content: center; }
+        .dropdown-header strong { display: block; font-size: 0.9rem; }
+        .dropdown-header small { color: var(--text-muted); font-size: 0.78rem; }
+        .user-dropdown hr { border: none; border-top: 1px solid var(--border); margin: 6px 0; }
+        .user-dropdown a { display: block; padding: 8px 10px; border-radius: 8px; text-decoration: none; color: var(--text-dark); font-size: 0.88rem; font-weight: 500; }
+        .user-dropdown a:hover { background: var(--bg-soft); }
+        .dropdown-logout-wrap { margin-top: 10px; }
+
+        /* Hero */
+        .hero-section {
+            position: relative;
+            min-height: 520px;
+            background: url('https://images.unsplash.com/photo-1580587771525-78b9dba3b914?auto=format&fit=crop&w=1600&q=80') center/cover no-repeat;
+            display: flex;
+            align-items: center;
+            text-align: center;
+            color: var(--white);
+            padding: 80px 0;
+        }
+        .hero-overlay { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(15,23,42,0.58) 0%, rgba(15,23,42,0.72) 100%); }
+        .hero-content { position: relative; z-index: 2; max-width: 760px; }
+        .hero-content h1 { font-size: 3rem; font-weight: 800; line-height: 1.15; margin-bottom: 16px; }
+        .hero-content p { font-size: 1.05rem; color: #E2E8F0; margin-bottom: 28px; }
+        .btn-hero { background: var(--primary); color: var(--white); padding: 14px 32px; font-size: 1rem; border-radius: 999px; box-shadow: 0 8px 20px rgba(27,75,138,0.4); }
+        .btn-hero:hover { background: var(--primary-hover); }
+
+        .quick-track-box { margin: 28px auto 0; max-width: 520px; background: var(--white); padding: 6px; border-radius: 999px; display: flex; gap: 6px; box-shadow: 0 10px 25px rgba(0,0,0,0.2); }
+        .quick-track-box input { flex: 1; border: none; padding: 10px 18px; border-radius: 999px; outline: none; font-size: 0.9rem; color: var(--text-dark); }
+        .track-result { margin-top: 16px; background: var(--white); color: var(--text-dark); border-radius: var(--radius); padding: 16px 20px; text-align: left; box-shadow: 0 10px 25px rgba(0,0,0,0.2); }
+
+        .section-block { padding: 80px 0; }
+        .bg-soft { background: var(--bg-soft); }
+        .section-header { margin-bottom: 40px; max-width: 620px; }
+        .section-header.text-center { margin: 0 auto 48px; text-align: center; }
+        .section-badge { display: inline-block; color: var(--primary); font-weight: 700; font-size: 0.85rem; margin-bottom: 8px; }
+        .section-header h2 { font-size: 2rem; font-weight: 800; line-height: 1.25; margin-bottom: 10px; }
+        .section-header p { color: var(--text-muted); }
+
+        .fitur-grid { display: grid; grid-template-columns: 1.4fr 1fr; gap: 28px; align-items: stretch; }
+        .fitur-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+        .card-fitur { background: var(--white); border: 1px solid var(--border); border-radius: 16px; padding: 24px; transition: 0.2s; }
+        .card-fitur:hover { border-color: var(--primary); transform: translateY(-3px); }
+        .icon-box { width: 44px; height: 44px; background: var(--primary-soft); border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.3rem; margin-bottom: 16px; }
+        .card-fitur h3 { font-size: 1.05rem; margin-bottom: 8px; }
+        .card-fitur p { font-size: 0.88rem; color: var(--text-muted); }
+
+        .fitur-highlight-card { background: var(--bg-soft); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; display: flex; flex-direction: column; }
+        .highlight-photo img { width: 100%; height: 190px; object-fit: cover; }
+        .highlight-stat { padding: 22px; }
+        .stat-label { font-size: 0.85rem; color: var(--text-muted); }
+        .stat-number { font-size: 2.3rem; font-weight: 800; color: var(--primary); line-height: 1.2; margin: 4px 0; }
+        .stat-sub { font-size: 0.85rem; color: var(--text-muted); }
+
+        .steps-grid, .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+        .step-card, .stat-box { background: var(--white); border: 1px solid var(--border); border-radius: 16px; padding: 28px; }
+        .step-num { display: inline-block; background: var(--primary-soft); color: var(--primary); font-weight: 800; padding: 4px 12px; border-radius: 999px; font-size: 0.85rem; margin-bottom: 14px; }
+        .step-card h3 { margin-bottom: 8px; }
+        .step-card p { color: var(--text-muted); font-size: 0.9rem; }
+        .stat-title { font-weight: 600; color: var(--text-muted); font-size: 0.92rem; }
+        .stat-big { font-size: 2.6rem; font-weight: 800; margin: 8px 0; }
+        .stat-desc { font-size: 0.88rem; color: var(--text-muted); }
+
+        /* Auth Split Screen */
+        .auth-section { min-height: calc(100vh - 74px); }
+        .auth-split { display: grid; grid-template-columns: 1fr 1fr; min-height: calc(100vh - 74px); }
+        .auth-banner { position: relative; background: url('https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1000&q=80') center/cover no-repeat; display: flex; align-items: flex-end; padding: 48px; color: var(--white); }
+        .auth-banner-overlay { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(15,23,42,0.25) 0%, rgba(15,23,42,0.82) 100%); }
+        .auth-banner-content { position: relative; z-index: 2; max-width: 420px; }
+        .auth-banner-content h2 { font-size: 2.2rem; font-weight: 800; margin-bottom: 12px; }
+        .auth-form-panel { display: flex; align-items: center; justify-content: center; padding: 40px 24px; background: var(--white); }
+        .auth-card { width: 100%; max-width: 440px; border: 1px solid var(--border); border-radius: 18px; padding: 32px; background: var(--white); }
+        .back-link { display: inline-block; text-decoration: none; color: var(--primary); font-size: 0.85rem; font-weight: 600; margin-bottom: 12px; }
+        .auth-card h2 { font-size: 1.7rem; font-weight: 800; text-align: center; margin-bottom: 6px; }
+        .auth-sub { color: var(--text-muted); font-size: 0.88rem; text-align: center; margin-bottom: 24px; }
+
+        .form-group { margin-bottom: 16px; }
+        .form-group label { display: block; font-weight: 600; font-size: 0.86rem; margin-bottom: 6px; }
+        .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 11px 14px; border: 1.5px solid var(--border); border-radius: 10px; font-size: 0.9rem; outline: none; transition: 0.2s; background: var(--white); }
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color: var(--primary); }
+        .password-wrap { position: relative; }
+        .toggle-pass { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); background: none; border: none; color: var(--primary); font-weight: 700; font-size: 0.8rem; cursor: pointer; }
+        .form-row-end { display: flex; justify-content: flex-end; margin-bottom: 18px; }
+        .link-primary { color: var(--primary); font-size: 0.85rem; font-weight: 600; text-decoration: none; }
+        .hint-text { display: block; color: var(--text-muted); font-size: 0.78rem; margin-top: 5px; }
+        .terms-text { font-size: 0.78rem; color: var(--text-muted); margin-bottom: 16px; }
+        .auth-footer { text-align: center; margin-top: 20px; font-size: 0.88rem; color: var(--text-muted); }
+        .auth-footer a { color: var(--primary); font-weight: 700; text-decoration: none; }
+
+        /* Form Hero & Page Section */
+        .form-hero-banner {
+            position: relative;
+            min-height: 220px;
+            background: url('https://images.unsplash.com/photo-1580587771525-78b9dba3b914?auto=format&fit=crop&w=1600&q=80') center/cover no-repeat;
+            display: flex;
+            align-items: center;
+            color: var(--white);
+            margin-bottom: 24px;
+        }
+        .form-hero-overlay { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(15,23,42,0.55) 0%, rgba(15,23,42,0.72) 100%); }
+        .form-hero-inner { position: relative; z-index: 2; width: 100%; padding: 36px 20px; }
+        .btn-form-back { background: rgba(255, 255, 255, 0.92); color: var(--text-dark); border: none; border-radius: 8px; padding: 6px 14px; font-size: 0.82rem; font-weight: 600; cursor: pointer; }
+        .form-hero-center { text-align: center; max-width: 720px; margin: 10px auto 0; }
+        .form-hero-center h1 { font-size: 2.3rem; font-weight: 800; margin-bottom: 8px; }
+        .form-hero-center p { font-size: 0.95rem; color: #E2E8F0; }
+
+        .page-section { padding: 0 0 80px; background: var(--bg-soft); min-height: calc(100vh - 140px); }
+        .breadcrumb { font-size: 0.84rem; color: var(--text-muted); margin-bottom: 14px; padding-top: 20px; }
+        .breadcrumb a { color: var(--primary); text-decoration: none; font-weight: 600; }
+        .page-title-row { margin-bottom: 24px; }
+        .page-title-row h2 { font-size: 1.85rem; font-weight: 800; }
+
+        .form-layout { display: grid; grid-template-columns: 1.85fr 1fr; gap: 24px; align-items: start; }
+        .form-card { background: var(--white); border: 1px solid var(--border); border-radius: 16px; padding: 26px; margin-bottom: 20px; }
+        .form-card-head { display: flex; gap: 14px; align-items: flex-start; margin-bottom: 20px; }
+        .step-badge { background: var(--primary); color: var(--white); font-weight: 700; font-size: 0.85rem; padding: 6px 11px; border-radius: 8px; }
+        .form-card-head h3 { font-size: 1.12rem; }
+        .form-card-head p { font-size: 0.84rem; color: var(--text-muted); }
+
+        .radio-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+        .radio-card { border: 1.5px solid var(--border); border-radius: 12px; padding: 14px; cursor: pointer; display: flex; flex-direction: column; gap: 3px; }
+        .radio-card input { display: none; }
+        .radio-card strong { font-size: 0.9rem; }
+        .radio-card span { font-size: 0.78rem; color: var(--text-muted); }
+        .radio-card.active { border-color: var(--primary); background: var(--primary-soft); }
+
+        .form-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+        .char-row { display: flex; justify-content: space-between; align-items: center; }
+
+        .upload-dropzone { border: 2px dashed #CBD5E1; border-radius: 12px; padding: 28px; text-align: center; cursor: pointer; background: var(--bg-soft); display: flex; flex-direction: column; align-items: center; gap: 8px; }
+        .upload-dropzone:hover { border-color: var(--primary); }
+        .upload-icon { font-size: 1.3rem; color: var(--text-muted); }
+        .upload-dropzone span { font-size: 0.8rem; color: var(--text-muted); }
+        .file-list { margin-top: 12px; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+        .file-item { background: var(--primary-soft); color: var(--primary); padding: 8px 10px; border-radius: 10px; font-size: 0.8rem; font-weight: 600; border: 1px solid #CBD5E1; overflow: hidden; }
+        .file-thumb { width: 100%; height: 92px; object-fit: cover; border-radius: 6px; margin-bottom: 6px; display: block; }
+        .file-name-caption { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+        .checkbox-card { display: flex; gap: 12px; align-items: flex-start; border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin-bottom: 12px; cursor: pointer; }
+        .checkbox-card input { width: auto; margin-top: 4px; }
+        .checkbox-card strong { display: block; font-size: 0.9rem; }
+        .checkbox-card span { font-size: 0.8rem; color: var(--text-muted); }
+
+        .checkbox-agree { display: flex; gap: 10px; align-items: flex-start; font-size: 0.86rem; margin: 16px 0 20px; cursor: pointer; }
+        .checkbox-agree input { width: auto; margin-top: 4px; }
+        .form-submit-row { display: flex; justify-content: flex-end; gap: 12px; margin-bottom: 8px; }
+
+        .guide-card { border-radius: 16px; padding: 24px; border: 1px solid var(--border); }
+        .guide-light { background: var(--white); }
+        .guide-navy { background: var(--primary); color: var(--white); border-color: var(--primary); }
+        .guide-tag { font-size: 0.72rem; font-weight: 800; color: var(--primary); letter-spacing: 0.6px; }
+        .guide-card h3 { font-size: 1.2rem; margin: 6px 0 8px; }
+        .guide-sub { font-size: 0.84rem; color: var(--text-muted); margin-bottom: 14px; }
+        .guide-callout { background: var(--primary-soft); border-radius: 10px; padding: 12px 14px; font-size: 0.8rem; }
+        .guide-callout strong { display: block; color: var(--primary); margin-bottom: 2px; }
+        .guide-list { list-style: none; display: flex; flex-direction: column; gap: 14px; font-size: 0.84rem; }
+        .guide-list strong { display: block; color: var(--text-dark); }
+        .guide-list span { color: var(--text-muted); font-size: 0.8rem; }
+        .guide-navy h4 { font-size: 1rem; margin-bottom: 14px; }
+        .guide-after { list-style: none; display: flex; flex-direction: column; gap: 12px; font-size: 0.84rem; }
+        .guide-after strong { display: block; color: var(--white); }
+        .guide-after span { color: #DBEAFE; font-size: 0.8rem; }
+
+        .account-layout { display: grid; grid-template-columns: 270px 1fr; gap: 24px; align-items: start; }
+        .account-sidebar { background: var(--white); border: 1px solid var(--border); border-radius: 16px; padding: 20px; }
+        .acc-user-box { display: flex; gap: 12px; align-items: center; padding-bottom: 16px; border-bottom: 1px solid var(--border); }
+        .acc-avatar { width: 42px; height: 42px; border-radius: 50%; background: var(--primary-soft); color: var(--primary); font-weight: 700; display: flex; align-items: center; justify-content: center; }
+        .acc-user-box strong { display: block; font-size: 0.92rem; }
+        .acc-user-box small { color: var(--text-muted); font-size: 0.78rem; }
+        .acc-nav { display: flex; flex-direction: column; gap: 6px; margin: 16px 0; }
+        .acc-nav-btn { text-align: left; background: none; border: none; padding: 10px 14px; border-radius: 10px; font-weight: 600; font-size: 0.88rem; cursor: pointer; color: var(--text-dark); }
+        .acc-nav-btn.active { background: var(--primary); color: var(--white); }
+        .acc-info-box { background: var(--primary-soft); padding: 14px; border-radius: 12px; font-size: 0.8rem; color: var(--text-muted); }
+        .acc-info-box strong { display: block; color: var(--primary); margin-bottom: 4px; }
+
+        .account-hero-banner {
+            background: linear-gradient(90deg, rgba(15,23,42,0.82), rgba(27,75,138,0.75)), url('https://images.unsplash.com/photo-1580587771525-78b9dba3b914?auto=format&fit=crop&w=1200&q=80') center/cover;
+            color: var(--white);
+            padding: 28px;
+            border-radius: 16px;
+        }
+        .account-hero-banner h2 { font-size: 1.6rem; font-weight: 800; }
+        .account-hero-banner p { font-size: 0.88rem; color: #E2E8F0; }
+
+        .profile-card { background: var(--white); border: 1px solid var(--border); border-radius: 16px; padding: 26px; margin-top: 18px; }
+        .card-divider { border: none; border-top: 1px solid var(--border); margin: 16px 0 20px; }
+        .info-display-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 8px; }
+
+        .reports-header-row { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 18px; }
+        .acc-sub-crumb { font-size: 0.78rem; color: var(--text-muted); }
+        .badge-sample { background: var(--primary-soft); color: var(--primary); font-size: 0.78rem; font-weight: 700; padding: 6px 14px; border-radius: 999px; }
+        .mini-stats-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-bottom: 20px; }
+        .mini-stat { background: var(--white); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; }
+        .mini-stat span { display: block; font-size: 0.78rem; color: var(--text-muted); }
+        .mini-stat strong { font-size: 1.45rem; font-weight: 800; }
+
+        .table-card { background: var(--white); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; }
+        .table-head-info { padding: 16px 20px; border-bottom: 1px solid var(--border); }
+        .table-responsive { overflow-x: auto; }
+        .lpm-table { width: 100%; border-collapse: collapse; text-align: left; }
+        .lpm-table th { background: var(--primary-soft); color: var(--primary); padding: 12px 20px; font-size: 0.82rem; font-weight: 700; }
+        .lpm-table td { padding: 16px 20px; border-bottom: 1px solid var(--border); font-size: 0.9rem; vertical-align: middle; }
+        .sub-meta-row { font-size: 0.78rem; color: var(--text-muted); margin-top: 3px; }
+        .table-footer-note { padding: 12px 20px; font-size: 0.78rem; color: var(--text-muted); }
+
+        .badge-status { display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; }
+        .status-Diproses { background: #DBEAFE; color: #1D4ED8; }
+        .status-Verifikasi { background: #FEF3C7; color: #B45309; }
+        .status-Selesai { background: #DCFCE7; color: #15803D; }
+        .status-Draf { background: #F1F5F9; color: #475569; }
+        .status-Ditolak { background: #FEE2E2; color: #B91C1C; }
+
+        .modal-backdrop { position: fixed; inset: 0; background: rgba(15,23,42,0.55); display: flex; align-items: center; justify-content: center; z-index: 999; padding: 20px; }
+        .modal-box { background: var(--white); border-radius: 20px; padding: 36px 28px; max-width: 400px; width: 100%; text-align: center; box-shadow: 0 20px 40px rgba(0,0,0,0.22); }
+        .modal-icon { width: 52px; height: 52px; border-radius: 50%; background: #16A34A; color: var(--white); font-size: 1.5rem; font-weight: 800; display: flex; align-items: center; justify-content: center; margin: 0 auto 16px; }
+        .modal-box h3 { font-size: 1.35rem; font-weight: 800; margin-bottom: 8px; }
+        .modal-box p { color: var(--text-muted); font-size: 0.9rem; margin-bottom: 22px; }
+
+        /* Footer Berdimensi (Non-Flat) */
+        .footer {
+            position: relative;
+            margin-top: 64px;
+            padding: 0 0 28px;
+            background:
+                radial-gradient(circle at 88% 12%, rgba(250, 204, 21, 0.14), transparent 36%),
+                radial-gradient(circle at 12% 85%, rgba(56, 189, 248, 0.16), transparent 42%),
+                linear-gradient(160deg, #0E294B 0%, #163D70 55%, #1B4B8A 100%);
+            color: #E2E8F0;
+            border-top: 4px solid #EAB308;
+            box-shadow: 0 -10px 30px rgba(15, 23, 42, 0.12);
+        }
+        .footer-wave-top {
+            height: 10px;
+            background: linear-gradient(90deg, #DC2626 0%, #EAB308 50%, #38BDF8 100%);
+            opacity: 0.9;
+        }
+        .footer-cta-card {
+            position: relative;
+            top: -36px;
+            margin-bottom: -10px;
+            background: linear-gradient(135deg, #FFFFFF 0%, #F1F6FD 100%);
+            color: var(--text-dark);
+            border: 1px solid rgba(27, 75, 138, 0.16);
+            border-radius: 18px;
+            padding: 24px 28px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            box-shadow: 0 16px 34px rgba(10, 25, 47, 0.22);
+        }
+        .footer-cta-pill {
+            display: inline-block;
+            font-size: 0.72rem;
+            font-weight: 800;
+            letter-spacing: 0.7px;
+            color: var(--primary);
+            background: var(--primary-soft);
+            padding: 4px 10px;
+            border-radius: 999px;
+            margin-bottom: 6px;
+        }
+        .footer-cta-text h3 { font-size: 1.2rem; font-weight: 800; color: var(--text-dark); margin-bottom: 4px; }
+        .footer-cta-text p { font-size: 0.88rem; color: var(--text-muted); max-width: 600px; }
+        .footer-cta-actions { display: flex; gap: 10px; flex-shrink: 0; }
+        .btn-footer-light { background: var(--primary); color: var(--white); border-radius: 10px; padding: 11px 18px; box-shadow: 0 6px 16px rgba(27, 75, 138, 0.28); }
+        .btn-footer-light:hover { background: var(--primary-hover); }
+        .btn-footer-ghost { background: var(--white); color: var(--primary); border: 1.5px solid #CBD5E1; border-radius: 10px; padding: 11px 18px; }
+        .btn-footer-ghost:hover { border-color: var(--primary); background: var(--primary-soft); }
+
+        .footer-grid { display: grid; grid-template-columns: 1.45fr 0.9fr 1fr 1.25fr; gap: 28px; padding: 16px 0 28px; }
+        .footer-logo-badge {
+            display: inline-flex;
+            align-items: center;
+            background: var(--white);
+            padding: 6px 14px;
+            border-radius: 12px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.22);
+            margin-bottom: 14px;
+        }
+        .footer-logo-img { height: 48px; width: auto; max-width: 195px; object-fit: contain; display: block; }
+        .footer-logo-fallback { font-weight: 800; color: var(--primary); font-size: 1rem; }
+        .footer-desc { font-size: 0.86rem; color: #CBD5E1; line-height: 1.65; margin-bottom: 14px; }
+        .footer-status-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            padding: 6px 12px;
+            border-radius: 999px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: #F8FAFC;
+        }
+        .status-dot { width: 8px; height: 8px; border-radius: 50%; background: #4ADE80; box-shadow: 0 0 8px #4ADE80; }
+        .footer-col h4 { font-size: 0.92rem; font-weight: 700; color: var(--white); margin-bottom: 14px; position: relative; padding-bottom: 8px; }
+        .footer-col h4::after { content: ""; position: absolute; left: 0; bottom: 0; width: 28px; height: 2.5px; border-radius: 999px; background: #FACC15; }
+        .footer-col ul { list-style: none; display: flex; flex-direction: column; gap: 9px; }
+        .footer-col a { color: #CBD5E1; text-decoration: none; font-size: 0.86rem; transition: 0.2s; display: inline-block; }
+        .footer-col a:hover { color: #FACC15; transform: translateX(3px); }
+        .footer-info-item { font-size: 0.84rem; color: #CBD5E1; margin-bottom: 10px; line-height: 1.55; }
+        .footer-info-item strong { color: var(--white); }
+        .footer-divider { border: none; border-top: 1px solid rgba(255, 255, 255, 0.14); margin: 4px 0 18px; }
+        .footer-bottom { display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 0.82rem; color: #94A3B8; }
+        .footer-bottom-right { font-weight: 600; color: #E2E8F0; }
+
+        @media (max-width: 900px) {
+            .fitur-grid, .auth-split, .form-layout, .account-layout, .info-display-grid { grid-template-columns: 1fr; }
+            .fitur-cards, .steps-grid, .stats-grid, .radio-cards, .mini-stats-grid { grid-template-columns: 1fr; }
+            .auth-banner, .nav-links, .user-name-label { display: none; }
+            .footer-cta-card { flex-direction: column; align-items: flex-start; top: -28px; }
+            .footer-cta-actions { width: 100%; flex-wrap: wrap; }
+            .footer-grid { grid-template-columns: 1fr; gap: 22px; }
+            .footer-bottom { flex-direction: column; align-items: flex-start; }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="navbar" id="mainNavbar">
+        <div class="container nav-inner">
+            <div class="nav-brand-group">
+                <a href="javascript:void(0)" class="brand" onclick="navigateTo('landing')">
+                    <img
+                        id="navLogoImg"
+                        src="assets/img/LPM.png"
+                        alt="Logo SAMPEUR SUKABUMI - Layanan Pengaduan Masyarakat"
+                        class="brand-logo-img"
+                        onerror="handleImageFallback(this, 'assets/img/LPM.png')"
+                    >
+                    <span class="brand-logo hidden">ᮜᮕᮧᮁ ᮞᮥᮊᮘᮥᮙᮤ</span>
+                </a>
+                <span class="brand-subtitle hidden" id="navSubtitle">Layanan Pengaduan Masyarakat</span>
+            </div>
+
+            <nav class="nav-links" id="navLinks">
+                <a href="javascript:void(0)" onclick="navigateTo('landing', 'beranda')">Beranda</a>
+                <a href="javascript:void(0)" onclick="navigateTo('landing', 'fitur')">Fitur</a>
+                <a href="javascript:void(0)" onclick="navigateTo('landing', 'cara-kerja')">Cara Kerja</a>
+                <a href="javascript:void(0)" onclick="navigateTo('landing', 'statistik')">Statistik</a>
+            </nav>
+
+            <div class="nav-actions" id="guestActions">
+                <button type="button" class="btn btn-outline-primary" onclick="openFormOrAuth()">Buat Laporan</button>
+                <button type="button" class="btn btn-primary" onclick="navigateTo('login')">Masuk</button>
+                <a href="javascript:void(0)" class="link-daftar" onclick="navigateTo('register')">Daftar</a>
+            </div>
+
+            <div class="nav-actions hidden" id="userActions">
+                <button type="button" class="btn btn-primary" id="navBuatLaporanBtn" onclick="navigateTo('form')">+ Buat Laporan</button>
+                <div class="user-dropdown-wrap">
+                    <button type="button" class="user-trigger-btn" id="userDropdownBtn" onclick="toggleUserDropdown()">
+                        <span class="user-name-label" id="navUserName">James Bond</span>
+                        <span class="user-avatar-circle" id="navAvatarInitial">JB</span>
+                    </button>
+                    <div class="user-dropdown hidden" id="userDropdown">
+                        <div class="dropdown-header">
+                            <div class="drop-icon-circle">👤</div>
+                            <div>
+                                <strong id="dropUserName">James Bond</strong>
+                                <small id="dropUserEmail">jamesbond@gmail.com</small>
+                            </div>
+                        </div>
+                        <hr>
+                        <a href="javascript:void(0)" onclick="navigateTo('profile')">Profil Saya</a>
+                        <a href="javascript:void(0)" onclick="navigateTo('my-reports')">Laporan Saya</a>
+                        <a href="javascript:void(0)" id="adminMenuLink" class="hidden" onclick="navigateTo('admin')">Panel Admin</a>
+                        <div class="dropdown-logout-wrap">
+                            <button type="button" class="btn btn-danger btn-block btn-sm" onclick="logoutUser()">Logout</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- LANDING -->
+    <main id="view-landing" class="view-section">
+        <section id="beranda" class="hero-section">
+            <div class="hero-overlay"></div>
+            <div class="container hero-content">
+                <h1>Layanan Pengaduan<br>Masyarakat</h1>
+                <p id="heroSubtitle">Sampaikan aspirasi dan pengaduanmu dengan mudah dan transparan. Kami memastikan setiap suara didengar dan ditindaklanjuti.</p>
+                <div class="hero-cta-group">
+                    <button type="button" class="btn btn-hero" onclick="openFormOrAuth()">Sampaikan Pengaduan</button>
+                </div>
+                <div class="quick-track-box">
+                    <input type="text" id="quickTrackInput" placeholder="Masukkan kode laporan (contoh: LPM-2026-006)">
+                    <button type="button" class="btn btn-primary" onclick="trackComplaint()">Lacak Status</button>
+                </div>
+                <div id="trackResultCard" class="track-result hidden"></div>
+            </div>
+        </section>
+
+        <section id="fitur" class="section-block">
+            <div class="container">
+                <div class="section-header">
+                    <span class="section-badge">Fitur Kami</span>
+                    <h2>Semua Kebutuhan dalam Satu Platform</h2>
+                    <p>Akses layanan pengaduan dengan mudah, cepat, dan transparan.</p>
+                </div>
+                <div class="fitur-grid">
+                    <div class="fitur-cards">
+                        <div class="card-fitur">
+                            <div class="icon-box">📝</div>
+                            <h3>Buat Pengaduan</h3>
+                            <p>Sampaikan laporan dan keluhanmu secara online dengan mudah dan praktis.</p>
+                        </div>
+                        <div class="card-fitur">
+                            <div class="icon-box">🔍</div>
+                            <h3>Pantau Laporan</h3>
+                            <p>Pantau perkembangan dan status pengaduanmu secara real-time dengan mudah.</p>
+                        </div>
+                        <div class="card-fitur">
+                            <div class="icon-box">📊</div>
+                            <h3>Statistik</h3>
+                            <p>Lihat ringkasan dan transparansi data pengaduan melalui informasi statistik.</p>
+                        </div>
+                    </div>
+                    <div class="fitur-highlight-card">
+                        <div class="highlight-photo">
+                            <img src="https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=700&q=80" alt="Warga Melapor Online">
+                        </div>
+                        <div class="highlight-stat">
+                            <span class="stat-label">Total pengaduan</span>
+                            <div class="stat-number" id="statTotalTop">1.248</div>
+                            <span class="stat-sub">Laporan yang diterima</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="cara-kerja" class="section-block bg-soft">
+            <div class="container">
+                <div class="section-header text-center">
+                    <span class="section-badge">Cara Kerja</span>
+                    <h2>Hanya dalam beberapa langkah, laporanmu siap diproses oleh pihak terkait.</h2>
+                </div>
+                <div class="steps-grid">
+                    <div class="step-card">
+                        <div class="step-num">01</div>
+                        <h3>Buat Akun</h3>
+                        <p>Daftarkan akunmu untuk mulai menggunakan layanan pengaduan.</p>
+                    </div>
+                    <div class="step-card">
+                        <div class="step-num">02</div>
+                        <h3>Buat Laporan</h3>
+                        <p>Ceritakan permasalahan yang ingin disampaikan melalui formulir pengaduan.</p>
+                    </div>
+                    <div class="step-card">
+                        <div class="step-num">03</div>
+                        <h3>Tindak Lanjut</h3>
+                        <p>Lihat status dan perkembangan laporanmu secara berkala.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="statistik" class="section-block">
+            <div class="container">
+                <div class="section-header">
+                    <span class="section-badge">Statistik Pengaduan</span>
+                    <h2>Lihat ringkasan pengaduan dan perkembangan penanganannya secara terbuka.</h2>
+                </div>
+                <div class="stats-grid">
+                    <div class="stat-box">
+                        <span class="stat-title">Selesai ditangani</span>
+                        <div class="stat-big text-success" id="statSelesai">986</div>
+                        <span class="stat-desc"><strong id="statPersen">79,0%</strong> dari total pengaduan</span>
+                    </div>
+                    <div class="stat-box">
+                        <span class="stat-title">Sedang diproses</span>
+                        <div class="stat-big text-primary" id="statDiproses">184</div>
+                        <span class="stat-desc">Dalam tindak lanjut instansi</span>
+                    </div>
+                    <div class="stat-box">
+                        <span class="stat-title">Menunggu verifikasi</span>
+                        <div class="stat-big text-warning" id="statVerifikasi">78</div>
+                        <span class="stat-desc">Menunggu peninjauan awal</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- LOGIN -->
+    <section id="view-login" class="auth-section hidden">
+        <div class="auth-split">
+            <div class="auth-banner">
+                <div class="auth-banner-overlay"></div>
+                <div class="auth-banner-content">
+                    <h1>ᮝᮤᮜᮥᮏᮨᮀ ᮞᮥᮙ᮪ᮕᮤᮀ</h1>
+                    <p>Sampaikan pengaduanmu dengan mudah, cepat, dan transparan. Kami hadir untuk Anda.</p>
+                </div>
+            </div>
+            <div class="auth-form-panel">
+                <div class="auth-card">
+                    <a href="javascript:void(0)" class="back-link" onclick="navigateTo('landing')">← Kembali ke Beranda</a>
+                    <h2>Masuk ke akun Anda</h2>
+                    <p class="auth-sub">Lanjutkan untuk membuat pengaduan dan memantau laporan Anda.</p>
+
+                    <div id="loginErrorBox" class="alert-error hidden"></div>
+
+                    <form id="loginForm" onsubmit="handleLogin(event)">
+                        <div class="form-group">
+                            <label for="loginEmail">Alamat email</label>
+                            <input type="email" id="loginEmail" name="email" placeholder="nama@gmail.com" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="loginPassword">Kata sandi</label>
+                            <div class="password-wrap">
+                                <input type="password" id="loginPassword" name="password" placeholder="Masukkan kata sandi" required>
+                                <button type="button" class="toggle-pass" onclick="togglePass('loginPassword', this)">Lihat</button>
+                            </div>
+                        </div>
+                        <div class="form-row-end">
+                            <a href="javascript:void(0)" class="link-primary" onclick="alert('Silakan hubungi administrator Balai Kota Sukabumi untuk reset kata sandi.')">Lupa kata sandi?</a>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-block" id="loginSubmitBtn">Masuk</button>
+                    </form>
+
+                    <p class="auth-footer">Belum punya akun? <a href="javascript:void(0)" onclick="navigateTo('register')">Daftar sekarang</a></p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- REGISTER -->
+    <section id="view-register" class="auth-section hidden">
+        <div class="auth-split">
+            <div class="auth-banner">
+                <div class="auth-banner-overlay"></div>
+                <div class="auth-banner-content">
+                    <h2>Wilujeng Sumping!</h2>
+                    <p>Sampaikan pengaduanmu dengan mudah, cepat, dan transparan. Kami hadir untuk Anda.</p>
+                </div>
+            </div>
+            <div class="auth-form-panel">
+                <div class="auth-card">
+                    <a href="javascript:void(0)" class="back-link" onclick="navigateTo('landing')">← Kembali ke Beranda</a>
+                    <h2>Buat Akun Anda</h2>
+                    <p class="auth-sub">Lanjutkan untuk membuat pengaduan dan memantau laporan Anda.</p>
+
+                    <div id="registerErrorBox" class="alert-error hidden"></div>
+
+                    <form id="registerForm" onsubmit="handleRegister(event)">
+                        <div class="form-group">
+                            <label for="regNama">Nama lengkap</label>
+                            <input type="text" id="regNama" placeholder="Masukkan nama sesuai identitas" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="regTelepon">Nomor telepon</label>
+                            <input type="tel" id="regTelepon" placeholder="08xxxxxxxxxx" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="regEmail">Alamat email</label>
+                            <input type="email" id="regEmail" placeholder="nama@gmail.com" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="regPassword">Kata sandi</label>
+                            <div class="password-wrap">
+                                <input type="password" id="regPassword" placeholder="Minimal 8 karakter" required>
+                                <button type="button" class="toggle-pass" onclick="togglePass('regPassword', this)">Lihat</button>
+                            </div>
+                            <small class="hint-text">Gunakan kombinasi huruf besar, huruf kecil, dan angka.</small>
+                        </div>
+                        <div class="form-group">
+                            <label for="regKonfirmasi">Konfirmasi kata sandi</label>
+                            <div class="password-wrap">
+                                <input type="password" id="regKonfirmasi" placeholder="Ulangi kata sandi" required>
+                                <button type="button" class="toggle-pass" onclick="togglePass('regKonfirmasi', this)">Lihat</button>
+                            </div>
+                        </div>
+                        <p class="terms-text">Dengan mendaftar, Anda menyetujui Syarat & Ketentuan serta Kebijakan Privasi layanan ini.</p>
+                        <button type="submit" class="btn btn-primary btn-block" id="registerSubmitBtn">Daftar Sekarang</button>
+                    </form>
+
+                    <p class="auth-footer">Sudah punya akun? <a href="javascript:void(0)" onclick="navigateTo('login')">Masuk</a></p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- BUAT LAPORAN -->
+    <section id="view-form" class="page-section hidden">
+        <div class="form-hero-banner">
+            <div class="form-hero-overlay"></div>
+            <div class="container form-hero-inner">
+                <button type="button" class="btn-form-back" onclick="navigateTo('landing')">Kembali</button>
+                <div class="form-hero-center">
+                    <h1>Sampaikan pengaduan Anda</h1>
+                    <p>Sampaikan aspirasi dan pengaduanmu dengan mudah dan transparan. Kami memastikan setiap suara didengar dan ditindaklanjuti.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="container">
+            <div class="breadcrumb">
+                <a href="javascript:void(0)" onclick="navigateTo('landing')">Beranda</a> / <span>Buat laporan</span>
+            </div>
+            <div class="page-title-row">
+                <div>
+                    <h2>Sampaikan pengaduan Anda</h2>
+                    <p>Ceritakan kendala yang Anda alami. Informasi yang lengkap membantu penanganan laporan secara tepat.</p>
+                </div>
+            </div>
+
+            <div class="form-layout">
+                <form id="complaintForm" class="form-main" enctype="multipart/form-data">
+                    <div class="form-card">
+                        <div class="form-card-head">
+                            <span class="step-badge">01</span>
+                            <div>
+                                <h3>Detail laporan</h3>
+                                <p>Lengkapi informasi utama pengaduan Anda. Tanda * wajib diisi.</p>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Jenis laporan *</label>
+                            <div class="radio-cards">
+                                <label class="radio-card active">
+                                    <input type="radio" name="jenis_laporan" value="Pengaduan" checked onchange="highlightRadio(this)">
+                                    <strong>Pengaduan</strong>
+                                    <span>Keluhan layanan publik</span>
+                                </label>
+                                <label class="radio-card">
+                                    <input type="radio" name="jenis_laporan" value="Aspirasi" onchange="highlightRadio(this)">
+                                    <strong>Aspirasi</strong>
+                                    <span>Saran untuk perbaikan</span>
+                                </label>
+                                <label class="radio-card">
+                                    <input type="radio" name="jenis_laporan" value="Permintaan informasi" onchange="highlightRadio(this)">
+                                    <strong>Permintaan informasi</strong>
+                                    <span>Informasi layanan publik</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="judulLaporan">Judul laporan *</label>
+                            <input type="text" name="judul_laporan" id="judulLaporan" placeholder="Tulis inti permasalahan secara singkat" required>
+                            <small class="hint-text">Contoh: "Lampu jalan padam di Jalan Pemuda".</small>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="isiLaporan">Isi laporan *</label>
+                            <textarea name="isi_laporan" id="isiLaporan" rows="5" maxlength="3000" placeholder="Jelaskan kronologi, waktu, lokasi, serta pihak yang terkait." oninput="updateCharCount(this)" required></textarea>
+                            <div class="char-row">
+                                <small class="hint-text">Hindari mencantumkan NIK, kata sandi, atau data pribadi sensitif.</small>
+                                <small id="charCounter">0 / 3.000</small>
+                            </div>
+                        </div>
+
+                        <div class="form-row-2">
+                            <div class="form-group">
+                                <label for="selectKategori">Kategori pengaduan *</label>
+                                <select name="kategori" id="selectKategori" required>
+                                    <option value="">Pilih kategori</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="tanggalKejadian">Tanggal kejadian *</label>
+                                <input type="date" name="tanggal_kejadian" id="tanggalKejadian" required>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="selectInstansi">Instansi tujuan (opsional)</label>
+                            <select name="instansi_tujuan" id="selectInstansi">
+                                <option value="Teruskan otomatis">Pilih instansi tujuan (Teruskan otomatis)</option>
+                            </select>
+                            <small class="hint-text">Jika belum tahu, pilih "Teruskan otomatis" untuk penentuan instansi.</small>
+                        </div>
+                    </div>
+
+                    <div class="form-card">
+                        <div class="form-card-head">
+                            <span class="step-badge">02</span>
+                            <div>
+                                <h3>Lokasi kejadian</h3>
+                                <p>Pilih kecamatan untuk menampilkan daftar kelurahan yang sesuai.</p>
+                            </div>
+                        </div>
+
+                        <div class="form-row-2">
+                            <div class="form-group">
+                                <label for="selectKecamatan">Kecamatan *</label>
+                                <select name="kecamatan" id="selectKecamatan" onchange="populateKelurahan()" required>
+                                    <option value="">Pilih kecamatan</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="selectKelurahan">Kelurahan *</label>
+                                <select name="kelurahan" id="selectKelurahan" disabled required>
+                                    <option value="">Pilih kecamatan dahulu</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="alamatLokasi">Alamat atau patokan lokasi *</label>
+                            <input type="text" name="alamat_lokasi" id="alamatLokasi" placeholder="Nama jalan, nomor bangunan, RT/RW, atau patokan terdekat" required>
+                            <small class="hint-text">Sertakan patokan agar petugas mudah menemukan lokasi.</small>
+                        </div>
+                    </div>
+
+                    <div class="form-card">
+                        <div class="form-card-head">
+                            <span class="step-badge">03</span>
+                            <div>
+                                <h3>Bukti pendukung</h3>
+                                <p>Tambahkan foto atau dokumen yang relevan dengan laporan Anda.</p>
+                            </div>
+                        </div>
+
+                        <div class="upload-dropzone" id="dropzoneBox" onclick="document.getElementById('fileBukti').click()">
+                            <div class="upload-icon">⬆</div>
+                            <p><strong>Tarik berkas ke sini atau pilih dari perangkat</strong></p>
+                            <span>JPG, PNG, atau PDF • Maksimal 5 berkas, masing-masing 10 MB</span>
+                            <button type="button" class="btn btn-outline-primary btn-sm">Pilih berkas</button>
+                            <input type="file" name="bukti[]" id="fileBukti" multiple accept=".jpg,.jpeg,.png,.pdf" class="hidden" onchange="previewSelectedFiles(this)">
+                        </div>
+                        <div id="filePreviewList" class="file-list"></div>
+                        <small class="hint-text">Opsional. Hindari mengunggah bukti yang memuat data pribadi sensitif.</small>
+                    </div>
+
+                    <div class="form-card">
+                        <div class="form-card-head">
+                            <span class="step-badge">04</span>
+                            <div>
+                                <h3>Privasi laporan</h3>
+                                <p>Tentukan siapa yang dapat melihat identitas dan isi laporan Anda.</p>
+                            </div>
+                        </div>
+
+                        <label class="checkbox-card">
+                            <input type="checkbox" name="is_anonim" value="1">
+                            <div>
+                                <strong>Anonim</strong>
+                                <span>Sembunyikan nama Anda dari tampilan publik.</span>
+                            </div>
+                        </label>
+
+                        <label class="checkbox-card">
+                            <input type="checkbox" name="is_rahasia" value="1">
+                            <div>
+                                <strong>Rahasia</strong>
+                                <span>Isi laporan hanya dapat dilihat oleh Anda dan petugas berwenang.</span>
+                            </div>
+                        </label>
+
+                        <label class="checkbox-agree">
+                            <input type="checkbox" id="agreeTerms">
+                            <span>Saya menyatakan informasi yang disampaikan benar dan bersedia mengikuti ketentuan layanan pengaduan.</span>
+                        </label>
+
+                        <div class="form-submit-row">
+                            <button type="button" class="btn btn-outline-primary" id="btnSimpanDraf" onclick="submitComplaint('draft')">Simpan draf</button>
+                            <button type="button" class="btn btn-danger" id="btnKirimPengaduan" onclick="submitComplaint('submit')">Kirim pengaduan</button>
+                        </div>
+                        <small class="hint-text">Lengkapi kolom wajib dan centang pernyataan sebelum mengirim laporan.</small>
+                    </div>
+                </form>
+
+                <aside class="form-sidebar">
+                    <div class="guide-card guide-light">
+                        <span class="guide-tag">LAPORAN MASYARAKAT</span>
+                        <h3>Satu laporan, langkah perubahan.</h3>
+                        <p class="guide-sub">Klik kolom kategori, instansi, kecamatan, atau kelurahan untuk melihat dan memilih opsi.</p>
+                        <div class="guide-callout">
+                            <strong>Pilih kecamatan terlebih dahulu</strong>
+                            <span>Pilihan kelurahan otomatis mengikuti kecamatan yang Anda pilih.</span>
+                        </div>
+                    </div>
+
+                    <div class="guide-card guide-light" style="margin-top:18px;">
+                        <h3>Laporan yang jelas, penanganan lebih tepat.</h3>
+                        <ul class="guide-list">
+                            <li><strong>01 Ceritakan secara rinci</strong><span>Jelaskan apa yang terjadi, kapan, dan di mana kejadian berlangsung.</span></li>
+                            <li><strong>02 Sertakan bukti</strong><span>Lampirkan foto atau dokumen yang mendukung laporan Anda.</span></li>
+                            <li><strong>03 Sampaikan fakta</strong><span>Gunakan bahasa yang baik dan hindari informasi yang belum terkonfirmasi.</span></li>
+                        </ul>
+                    </div>
+
+                    <div class="guide-card guide-navy" style="margin-top:18px;">
+                        <h4>Setelah laporan terkirim</h4>
+                        <ul class="guide-after">
+                            <li><strong>Verifikasi</strong><span>Petugas meninjau kelengkapan laporan.</span></li>
+                            <li><strong>Tindak lanjut</strong><span>Laporan diteruskan ke instansi yang berwenang.</span></li>
+                            <li><strong>Pantau status</strong><span>Lihat perkembangan dan tanggapan melalui akun Anda.</span></li>
+                        </ul>
+                    </div>
+                </aside>
+            </div>
+        </div>
+    </section>
+
+    <!-- AKUN SAYA -->
+    <section id="view-account" class="page-section hidden">
+        <div class="container">
+            <div class="breadcrumb">
+                <a href="javascript:void(0)" onclick="navigateTo('landing')">Beranda</a> / <span id="accBreadcrumb">Profil Saya</span>
+            </div>
+
+            <div class="account-layout">
+                <aside class="account-sidebar">
+                    <div class="acc-user-box">
+                        <div class="acc-avatar" id="accAvatar">👤</div>
+                        <div>
+                            <strong id="accSideName">James Bond</strong>
+                            <small id="accSideEmail">jamesbond@gmail.com</small>
+                        </div>
+                    </div>
+                    <nav class="acc-nav">
+                        <button type="button" class="acc-nav-btn active" id="tabBtnProfile" onclick="switchAccountTab('profile')">Profil Saya</button>
+                        <button type="button" class="acc-nav-btn" id="tabBtnReports" onclick="switchAccountTab('reports')">Laporan Saya</button>
+                    </nav>
+                    <div class="acc-info-box">
+                        <strong>Pusat akun Anda</strong>
+                        <p>Lihat informasi profil dan pantau perkembangan laporan Anda di sini.</p>
+                    </div>
+                    <button type="button" class="btn btn-danger btn-block" style="margin-top:14px;" onclick="logoutUser()">Logout</button>
+                </aside>
+
+                <div class="account-main">
+                    <div id="tab-profile">
+                        <div class="account-hero-banner">
+                            <div>
+                                <h2>Profil Saya</h2>
+                                <p>Informasi pribadi dan keamanan akun Anda.</p>
+                            </div>
+                        </div>
+
+                        <form class="profile-card" onsubmit="saveProfile(event)">
+                            <h3>Informasi pribadi</h3>
+                            <p class="sub-muted">Data yang terhubung dengan akun Anda.</p>
+                            <hr class="card-divider">
+
+                            <div class="info-display-grid">
+                                <div class="form-group">
+                                    <label for="profNama">Nama lengkap</label>
+                                    <input type="text" id="profNama" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="profEmail">Alamat email</label>
+                                    <input type="email" id="profEmail" disabled>
+                                </div>
+                                <div class="form-group">
+                                    <label for="profTelepon">Nomor telepon</label>
+                                    <input type="text" id="profTelepon" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="profAlamat">Alamat</label>
+                                    <input type="text" id="profAlamat" placeholder="Contoh: Kp. Nyalindung">
+                                </div>
+                            </div>
+
+                            <button type="submit" class="btn btn-primary">Simpan Perubahan</button>
+                        </form>
+                    </div>
+
+                    <div id="tab-reports" class="hidden">
+                        <div class="reports-header-row">
+                            <div>
+                                <small class="acc-sub-crumb">Akun / Laporan Saya</small>
+                                <h2>Laporan Saya</h2>
+                                <p class="sub-muted">Pantau status dan perkembangan pengaduan Anda.</p>
+                            </div>
+                            <span class="badge-sample" id="sampleBadge">Data contoh</span>
+                        </div>
+
+                        <div class="mini-stats-grid">
+                            <div class="mini-stat"><span>Total laporan</span><strong id="myTotal">0</strong></div>
+                            <div class="mini-stat"><span>Diproses</span><strong id="myDiproses">0</strong></div>
+                            <div class="mini-stat"><span>Selesai</span><strong id="mySelesai">0</strong></div>
+                            <div class="mini-stat"><span>Verifikasi</span><strong id="myVerifikasi">0</strong></div>
+                            <div class="mini-stat"><span>Draf</span><strong id="myDraf">0</strong></div>
+                        </div>
+
+                        <div class="table-card">
+                            <div class="table-head-info">
+                                <div>
+                                    <strong>Riwayat laporan</strong>
+                                    <div class="sub-muted" style="font-size:0.8rem;">Pantau riwayat pengaduan yang Anda buat</div>
+                                </div>
+                            </div>
+                            <div class="table-responsive">
+                                <table class="lpm-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Laporan</th>
+                                            <th>Tanggal</th>
+                                            <th>Status</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="myReportsTbody"></tbody>
+                                </table>
+                            </div>
+                            <div class="table-footer-note" id="reportCountLabel">Menampilkan 0 laporan</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ADMIN -->
+    <section id="view-admin" class="page-section hidden">
+        <div class="container">
+            <div style="padding-top:24px;">
+                <h2>Dashboard Verifikasi & Tindak Lanjut Admin</h2>
+                <p class="sub-muted">Kelola laporan masyarakat yang masuk ke Balai Kota Sukabumi.</p>
+                <div class="table-card" style="margin-top:20px;">
+                    <div class="table-responsive">
+                        <table class="lpm-table">
+                            <thead>
+                                <tr>
+                                    <th>Kode & Judul</th>
+                                    <th>Pelapor & Lokasi</th>
+                                    <th>Kategori / Instansi</th>
+                                    <th>Status</th>
+                                    <th>Aksi Admin</th>
+                                </tr>
+                            </thead>
+                            <tbody id="adminReportsTbody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- MODAL -->
+    <div id="statusModal" class="modal-backdrop hidden">
+        <div class="modal-box">
+            <div class="modal-icon">✓</div>
+            <h3 id="modalTitle">Login Berhasil!</h3>
+            <p id="modalMessage">Selamat datang! Anda berhasil masuk. Silakan lanjutkan untuk membuat pengaduan dan memantau laporan Anda.</p>
+            <button type="button" class="btn btn-primary btn-block" id="modalActionBtn" onclick="closeModal()">Lanjutkan</button>
+        </div>
+    </div>
+
+    <!-- FOOTER BERDIMENSI -->
+    <footer class="footer" id="mainFooter">
+        <div class="footer-wave-top" aria-hidden="true"></div>
+
+        <div class="container">
+            <div class="footer-cta-card">
+                <div class="footer-cta-text">
+                    <span class="footer-cta-pill">SUARA WARGA SUKABUMI</span>
+                    <h3>Punya keluhan atau aspirasi di lingkungan sekitar?</h3>
+                    <p>Sampaikan laporan Anda secara terbuka dan pantau status penanganannya langsung dari akun LPM.</p>
+                </div>
+                <div class="footer-cta-actions">
+                    <button type="button" class="btn btn-footer-light" onclick="openFormOrAuth()">+ Buat Laporan</button>
+                    <button type="button" class="btn btn-footer-ghost" onclick="navigateTo('landing', 'statistik')">Lihat Statistik</button>
+                </div>
+            </div>
+
+            <div class="footer-grid">
+                <div class="footer-brand-col">
+                    <div class="footer-logo-badge">
+                        <img
+                            id="footerLogoImg"
+                            src="assets/img/LPM_2.png"
+                            alt="Logo SAMPEUR SUKABUMI"
+                            class="footer-logo-img"
+                            onerror="handleImageFallback(this, 'assets/img/LPM_2.png')"
+                        >
+                        <span class="footer-logo-fallback hidden">SAMPEUR SUKABUMI</span>
+                    </div>
+                    <p class="footer-desc">
+                        Layanan Pengaduan Masyarakat (LPM) untuk mempermudah warga menyampaikan pengaduan, aspirasi, dan permintaan informasi layanan publik secara cepat dan transparan.
+                    </p>
+                    <div class="footer-status-chip">
+                        <span class="status-dot"></span>
+                        <span>Layanan Pelaporan Aktif • 24 Jam</span>
+                    </div>
+                </div>
+
+                <div class="footer-col">
+                    <h4>Navigasi</h4>
+                    <ul>
+                        <li><a href="javascript:void(0)" onclick="navigateTo('landing', 'beranda')">Beranda</a></li>
+                        <li><a href="javascript:void(0)" onclick="navigateTo('landing', 'fitur')">Fitur Layanan</a></li>
+                        <li><a href="javascript:void(0)" onclick="navigateTo('landing', 'cara-kerja')">Cara Kerja</a></li>
+                        <li><a href="javascript:void(0)" onclick="navigateTo('landing', 'statistik')">Statistik Publik</a></li>
+                    </ul>
+                </div>
+
+                <div class="footer-col">
+                    <h4>Akun & Pelaporan</h4>
+                    <ul>
+                        <li><a href="javascript:void(0)" onclick="openFormOrAuth()">Sampaikan Pengaduan</a></li>
+                        <li><a href="javascript:void(0)" onclick="navigateTo('my-reports')">Laporan Saya</a></li>
+                        <li><a href="javascript:void(0)" onclick="navigateTo('profile')">Profil Saya</a></li>
+                        <li><a href="javascript:void(0)" onclick="navigateTo('login')">Masuk / Daftar Akun</a></li>
+                    </ul>
+                </div>
+
+                <div class="footer-col">
+                    <h4>Cakupan Wilayah</h4>
+                    <p class="footer-info-item"><strong>Kecamatan:</strong> Baros, Cibeureum, Cikole, Citamiang, Gunungpuyuh, Lembursitu, Warudoyong.</p>
+                    <p class="footer-info-item"><strong>Verifikasi:</strong> Peninjauan kelengkapan laporan oleh petugas sebelum diteruskan ke instansi terkait.</p>
+                </div>
+            </div>
+
+            <hr class="footer-divider">
+
+            <div class="footer-bottom">
+                <span>© 2026 Governance Complaint System • Layanan Pengaduan Masyarakat</span>
+                <span class="footer-bottom-right">Transparan • Terukur • Responsif</span>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+// app.js
+let currentUser = null;
+let sukabumiMaster = null;
+let modalCallback = null;
+
+document.addEventListener('DOMContentLoaded', async () => {
+    await loadMasterData();
+    await checkSession();
+    await loadPublicStats();
+});
+
+async function apiFetch(url, options = {}) {
+    const res = await fetch(url, {
+        credentials: 'same-origin',
+        ...options
+    });
+    const text = await res.text();
+    try {
+        return JSON.parse(text);
+    } catch (err) {
+        const cleanSnippet = text.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 160);
+        throw new Error(
+            cleanSnippet
+                ? `Respons server tidak valid (HTTP ${res.status}): ${cleanSnippet}`
+                : `Respons server tidak valid (HTTP ${res.status}). Periksa konfigurasi database atau path file API.`
+        );
+    }
+}
+
+async function loadMasterData() {
+    try {
+        const res = await fetch('data/sukabumiData.json');
+        sukabumiMaster = await res.json();
+
+        const selKat = document.getElementById('selectKategori');
+        const selIns = document.getElementById('selectInstansi');
+        const selKec = document.getElementById('selectKecamatan');
+
+        if (selKat && Array.isArray(sukabumiMaster.kategori)) {
+            sukabumiMaster.kategori.forEach(k => {
+                selKat.innerHTML += `<option value="${k}">${k}</option>`;
+            });
+        }
+        if (selIns && Array.isArray(sukabumiMaster.instansi)) {
+            sukabumiMaster.instansi.slice(1).forEach(ins => {
+                selIns.innerHTML += `<option value="${ins}">${ins}</option>`;
+            });
+        }
+        if (selKec && sukabumiMaster.wilayah) {
+            Object.keys(sukabumiMaster.wilayah).forEach(kec => {
+                selKec.innerHTML += `<option value="${kec}">${kec}</option>`;
+            });
+        }
+    } catch (err) {
+        console.error('Gagal memuat sukabumiData.json:', err);
+    }
+}
+
+function populateKelurahan() {
+    const kec = document.getElementById('selectKecamatan').value;
+    const selKel = document.getElementById('selectKelurahan');
+    selKel.innerHTML = '';
+
+    if (!kec || !sukabumiMaster || !sukabumiMaster.wilayah[kec]) {
+        selKel.disabled = true;
+        selKel.innerHTML = '<option value="">Pilih kecamatan dahulu</option>';
+        return;
+    }
+
+    selKel.disabled = false;
+    selKel.innerHTML = '<option value="">Pilih kelurahan</option>';
+    sukabumiMaster.wilayah[kec].forEach(kel => {
+        selKel.innerHTML += `<option value="${kel}">${kel}</option>`;
+    });
+}
+
+async function checkSession() {
+    try {
+        const json = await apiFetch('api/auth.php?action=session');
+        if (json.status === 'success' && json.data) {
+            currentUser = json.data;
+        } else {
+            currentUser = null;
+        }
+    } catch (e) {
+        currentUser = null;
+        console.error(e.message);
+    }
+    updateAuthUI();
+}
+
+function updateAuthUI() {
+    const guestBox = document.getElementById('guestActions');
+    const userBox = document.getElementById('userActions');
+    const heroSub = document.getElementById('heroSubtitle');
+
+    if (currentUser) {
+        guestBox.classList.add('hidden');
+        userBox.classList.remove('hidden');
+
+        const initials = (currentUser.nama_lengkap || 'U').split(' ').filter(Boolean).map(n => n[0]).join('').substring(0, 2).toUpperCase();
+        const navInit = document.getElementById('navAvatarInitial');
+        const accAv = document.getElementById('accAvatar');
+        if (navInit) navInit.textContent = initials;
+        if (accAv) accAv.textContent = initials;
+
+        document.getElementById('dropUserName').textContent = currentUser.nama_lengkap;
+        document.getElementById('dropUserEmail').textContent = currentUser.email;
+        document.getElementById('accSideName').textContent = currentUser.nama_lengkap;
+        document.getElementById('accSideEmail').textContent = currentUser.email;
+
+        document.getElementById('profNama').value = currentUser.nama_lengkap;
+        document.getElementById('profTelepon').value = currentUser.nomor_telepon || '';
+        document.getElementById('profEmail').value = currentUser.email;
+        document.getElementById('profAlamat').value = currentUser.alamat || '';
+
+        if (heroSub) {
+            heroSub.textContent = 'Ceritakan kendala yang Anda alami. Laporan yang jelas membantu kami menindaklanjutinya dengan tepat.';
+        }
+
+        const admLink = document.getElementById('adminMenuLink');
+        if (admLink) {
+            admLink.classList.toggle('hidden', currentUser.role !== 'admin');
+        }
+    } else {
+        guestBox.classList.remove('hidden');
+        userBox.classList.add('hidden');
+    }
+}
+
+function navigateTo(view, anchorId = null) {
+    const views = ['view-landing', 'view-login', 'view-register', 'view-form', 'view-account', 'view-admin'];
+    views.forEach(v => document.getElementById(v)?.classList.add('hidden'));
+    document.getElementById('userDropdown')?.classList.add('hidden');
+
+    const mainFooter = document.getElementById('mainFooter');
+    if (mainFooter) {
+        mainFooter.classList.toggle('hidden', view === 'login' || view === 'register');
+    }
+
+    if (view === 'landing') {
+        document.getElementById('view-landing')?.classList.remove('hidden');
+        if (anchorId) {
+            setTimeout(() => document.getElementById(anchorId)?.scrollIntoView({ behavior: 'smooth' }), 50);
+        }
+    } else if (view === 'login') {
+        document.getElementById('view-login')?.classList.remove('hidden');
+    } else if (view === 'register') {
+        document.getElementById('view-register')?.classList.remove('hidden');
+    } else if (view === 'form') {
+        if (!currentUser) return navigateTo('login');
+        document.getElementById('view-form')?.classList.remove('hidden');
+        window.scrollTo(0, 0);
+    } else if (view === 'profile') {
+        if (!currentUser) return navigateTo('login');
+        document.getElementById('view-account')?.classList.remove('hidden');
+        switchAccountTab('profile');
+    } else if (view === 'my-reports') {
+        if (!currentUser) return navigateTo('login');
+        document.getElementById('view-account')?.classList.remove('hidden');
+        switchAccountTab('reports');
+    } else if (view === 'admin') {
+        if (!currentUser || currentUser.role !== 'admin') return navigateTo('landing');
+        document.getElementById('view-admin')?.classList.remove('hidden');
+        loadAdminReports();
+    }
+}
+
+function openFormOrAuth() {
+    if (currentUser) {
+        navigateTo('form');
+    } else {
+        navigateTo('login');
+    }
+}
+
+function toggleUserDropdown() {
+    document.getElementById('userDropdown')?.classList.toggle('hidden');
+}
+
+function togglePass(inputId, btn) {
+    const inp = document.getElementById(inputId);
+    if (!inp) return;
+    if (inp.type === 'password') {
+        inp.type = 'text';
+        btn.textContent = 'Sembunyikan';
+    } else {
+        inp.type = 'password';
+        btn.textContent = 'Lihat';
+    }
+}
+
+async function handleLogin(e) {
+    e.preventDefault();
+    const payload = {
+        email: document.getElementById('loginEmail').value,
+        password: document.getElementById('loginPassword').value
+    };
+
+    try {
+        const json = await apiFetch('api/auth.php?action=login', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        });
+
+        if (json.status === 'success') {
+            currentUser = json.data;
+            updateAuthUI();
+            showModal('Login Berhasil!', json.message, () => {
+                if (currentUser.role === 'admin') navigateTo('admin');
+                else navigateTo('landing');
+            });
+        } else {
+            alert(json.message);
+        }
+    } catch (err) {
+        alert(err.message);
+    }
+}
+
+async function handleRegister(e) {
+    e.preventDefault();
+    const payload = {
+        nama_lengkap: document.getElementById('regNama').value,
+        nomor_telepon: document.getElementById('regTelepon').value,
+        email: document.getElementById('regEmail').value,
+        password: document.getElementById('regPassword').value,
+        konfirmasi_password: document.getElementById('regKonfirmasi').value
+    };
+
+    try {
+        const json = await apiFetch('api/auth.php?action=register', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        });
+
+        if (json.status === 'success') {
+            document.getElementById('registerForm').reset();
+            showModal('Registrasi Berhasil!', json.message, () => navigateTo('login'));
+        } else {
+            alert(json.message);
+        }
+    } catch (err) {
+        alert(err.message);
+    }
+}
+
+async function logoutUser() {
+    try {
+        await apiFetch('api/auth.php?action=logout');
+    } catch (e) {}
+    currentUser = null;
+    updateAuthUI();
+    navigateTo('landing');
+}
+
+function highlightRadio(radio) {
+    document.querySelectorAll('.radio-card').forEach(c => c.classList.remove('active'));
+    radio.closest('.radio-card')?.classList.add('active');
+}
+
+function updateCharCount(textarea) {
+    const counter = document.getElementById('charCounter');
+    if (counter) counter.textContent = `${textarea.value.length}/3.000`;
+}
+
+function previewSelectedFiles(input) {
+    const list = document.getElementById('filePreviewList');
+    if (!list) return;
+    list.innerHTML = '';
+    Array.from(input.files).slice(0, 5).forEach(f => {
+        list.innerHTML += `<div class="file-item">📎 ${f.name} (${(f.size / 1024 / 1024).toFixed(2)} MB)</div>`;
+    });
+}
+
+async function submitComplaint(mode) {
+    if (mode === 'submit' && !document.getElementById('agreeTerms')?.checked) {
+        alert('Silakan centang pernyataan persetujuan sebelum mengirim pengaduan.');
+        return;
+    }
+
+    const form = document.getElementById('complaintForm');
+    const formData = new FormData(form);
+    formData.append('mode', mode);
+
+    try {
+        const json = await apiFetch('api/complaints.php?action=submit', {
+            method: 'POST',
+            body: formData
+        });
+
+        if (json.status === 'success') {
+            form.reset();
+            const preview = document.getElementById('filePreviewList');
+            if (preview) preview.innerHTML = '';
+            await loadPublicStats();
+            showModal(mode === 'draft' ? 'Draf Tersimpan!' : 'Pengaduan Terkirim!', json.message, () => {
+                navigateTo('my-reports');
+            });
+        } else {
+            alert(json.message);
+        }
+    } catch (err) {
+        alert(err.message);
+    }
+}
+
+function switchAccountTab(tab) {
+    document.getElementById('tab-profile')?.classList.add('hidden');
+    document.getElementById('tab-reports')?.classList.add('hidden');
+    document.getElementById('tabBtnProfile')?.classList.remove('active');
+    document.getElementById('tabBtnReports')?.classList.remove('active');
+
+    if (tab === 'profile') {
+        document.getElementById('tab-profile')?.classList.remove('hidden');
+        document.getElementById('tabBtnProfile')?.classList.add('active');
+        document.getElementById('accBreadcrumb').textContent = 'Profil Saya';
+    } else {
+        document.getElementById('tab-reports')?.classList.remove('hidden');
+        document.getElementById('tabBtnReports')?.classList.add('active');
+        document.getElementById('accBreadcrumb').textContent = 'Akun / Laporan Saya';
+        loadMyReports();
+    }
+}
+
+async function saveProfile(e) {
+    e.preventDefault();
+    const payload = {
+        nama_lengkap: document.getElementById('profNama').value,
+        nomor_telepon: document.getElementById('profTelepon').value,
+        alamat: document.getElementById('profAlamat').value
+    };
+
+    try {
+        const json = await apiFetch('api/auth.php?action=update_profile', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        });
+        if (json.status === 'success') {
+            currentUser = json.data;
+            updateAuthUI();
+            showModal('Profil Diperbarui', json.message);
+        } else {
+            alert(json.message);
+        }
+    } catch (err) {
+        alert(err.message);
+    }
+}
+
+async function loadMyReports() {
+    try {
+        const json = await apiFetch('api/complaints.php?action=my_reports');
+        if (json.status !== 'success') return;
+
+        const list = json.data || [];
+        document.getElementById('myTotal').textContent = list.length;
+        document.getElementById('myDiproses').textContent = list.filter(x => x.status === 'Diproses').length;
+        document.getElementById('mySelesai').textContent = list.filter(x => x.status === 'Selesai').length;
+        document.getElementById('myVerifikasi').textContent = list.filter(x => x.status === 'Verifikasi').length;
+        document.getElementById('myDraf').textContent = list.filter(x => x.status === 'Draf').length;
+        document.getElementById('reportCountLabel').textContent = `Menampilkan ${list.length} laporan`;
+
+        const tbody = document.getElementById('myReportsTbody');
+        tbody.innerHTML = list.map(r => `
+            <tr>
+                <td>
+                    <strong>${r.judul_laporan}</strong><br>
+                    <span class="code-pill">${r.kode_laporan}</span>
+                    ${r.catatan_admin ? `<div style="margin-top:6px;font-size:0.8rem;color:#1B4B8A;">💬 Tanggapan: ${r.catatan_admin}</div>` : ''}
+                </td>
+                <td>${r.kategori}</td>
+                <td>${new Date(r.created_at).toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' })}</td>
+                <td><span class="badge-status status-${r.status}">• ${r.status}</span></td>
+            </tr>
+        `).join('');
+    } catch (err) {
+        console.error(err.message);
+    }
+}
+
+async function trackComplaint() {
+    const kode = document.getElementById('quickTrackInput').value.trim();
+    const box = document.getElementById('trackResultCard');
+    if (!kode || !box) return;
+
+    try {
+        const json = await apiFetch(`api/complaints.php?action=track&kode=${encodeURIComponent(kode)}`);
+        box.classList.remove('hidden');
+
+        if (json.status === 'success') {
+            const d = json.data;
+            box.innerHTML = `
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+                    <strong>${d.kode_laporan} — ${d.judul_laporan}</strong>
+                    <span class="badge-status status-${d.status}">• ${d.status}</span>
+                </div>
+                <p style="font-size:0.86rem;color:#475569;margin-bottom:4px;">Pelapor: <b>${d.nama_lengkap}</b> • Lokasi: Kec. ${d.kecamatan}, Kel. ${d.kelurahan}</p>
+                <p style="font-size:0.88rem;">${d.isi_laporan}</p>
+            `;
+        } else {
+            box.innerHTML = `<span class="text-danger">⚠️ ${json.message}</span>`;
+        }
+    } catch (err) {
+        box.classList.remove('hidden');
+        box.innerHTML = `<span class="text-danger">⚠️ ${err.message}</span>`;
+    }
+}
+
+async function loadPublicStats() {
+    try {
+        const json = await apiFetch('api/stats.php');
+        if (json.status === 'success' && json.data) {
+            document.getElementById('statTotalTop').textContent = json.data.total;
+            document.getElementById('statSelesai').textContent = json.data.selesai;
+            document.getElementById('statDiproses').textContent = json.data.diproses;
+            document.getElementById('statVerifikasi').textContent = json.data.verifikasi;
+            document.getElementById('statPersen').textContent = json.data.persen_selesai + '%';
+        }
+    } catch (e) {
+        console.error(e.message);
+    }
+}
+
+async function loadAdminReports() {
+    try {
+        const json = await apiFetch('api/admin.php?action=list');
+        if (json.status !== 'success') return;
+
+        const tbody = document.getElementById('adminReportsTbody');
+        tbody.innerHTML = (json.data || []).map(r => `
+            <tr>
+                <td>
+                    <strong>${r.judul_laporan}</strong><br>
+                    <span class="code-pill">${r.kode_laporan}</span>
+                    <p style="font-size:0.82rem;color:#475569;margin-top:6px;">${r.isi_laporan}</p>
+                </td>
+                <td>
+                    <strong>${r.nama_lengkap}</strong><br>
+                    <small>${r.kecamatan}, ${r.kelurahan}</small>
+                </td>
+                <td>${r.kategori}<br><small>${r.instansi_tujuan}</small></td>
+                <td><span class="badge-status status-${r.status}">• ${r.status}</span></td>
+                <td>
+                    <select id="admStatus_${r.id}" style="padding:6px;border-radius:6px;border:1px solid #CBD5E1;">
+                        <option value="Verifikasi" ${r.status==='Verifikasi'?'selected':''}>Verifikasi</option>
+                        <option value="Diproses" ${r.status==='Diproses'?'selected':''}>Diproses</option>
+                        <option value="Selesai" ${r.status==='Selesai'?'selected':''}>Selesai</option>
+                        <option value="Ditolak" ${r.status==='Ditolak'?'selected':''}>Ditolak</option>
+                    </select>
+                    <input type="text" id="admNote_${r.id}" placeholder="Catatan tindak lanjut..." value="${r.catatan_admin || ''}" style="display:block;margin:6px 0;padding:6px;border:1px solid #CBD5E1;border-radius:6px;width:180px;">
+                    <button class="btn btn-primary btn-sm" onclick="updateAdminStatus(${r.id})">Simpan</button>
+                </td>
+            </tr>
+        `).join('');
+    } catch (err) {
+        alert(err.message);
+    }
+}
+
+async function updateAdminStatus(id) {
+    const status = document.getElementById(`admStatus_${id}`).value;
+    const catatan = document.getElementById(`admNote_${id}`).value;
+
+    try {
+        const json = await apiFetch('api/admin.php?action=update_status', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ id, status, catatan_admin: catatan })
+        });
+        if (json.status === 'success') {
+            alert(json.message);
+            loadAdminReports();
+            loadPublicStats();
+        } else {
+            alert(json.message);
+        }
+    } catch (err) {
+        alert(err.message);
+    }
+}
+
+function showModal(title, message, callback = null) {
+    document.getElementById('modalTitle').textContent = title;
+    document.getElementById('modalMessage').textContent = message;
+    modalCallback = callback;
+    document.getElementById('statusModal').classList.remove('hidden');
+}
+
+function closeModal() {
+    document.getElementById('statusModal').classList.add('hidden');
+    if (modalCallback) {
+        modalCallback();
+        modalCallback = null;
+    }
+}
+    </script>
+</body>
+</html>
